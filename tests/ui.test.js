@@ -125,6 +125,26 @@ describe('UiSelect', () => {
     wrapper.unmount()
   })
 
+  it('сохраняет высоту меню при поиске', async () => {
+    const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(250)
+    const wrapper = mountSelect({ searchable: true })
+    try {
+      await wrapper.get('[role="combobox"]').trigger('click')
+      await nextTick()
+      const menu = document.body.querySelector('[role="listbox"]').parentElement
+      const search = menu.querySelector('input[type="search"]')
+      expect(menu.style.height).toBe('250px')
+      search.value = 'не найдено'
+      search.dispatchEvent(new Event('input'))
+      await nextTick()
+      expect(items()).toHaveLength(0)
+      expect(menu.style.height).toBe('250px')
+    } finally {
+      wrapper.unmount()
+      height.mockRestore()
+    }
+  })
+
   it('открывает список внутри диалога и выбирает вариант', async () => {
     const wrapper = mount({
       components: { UiSelect }, template: `<dialog open><UiSelect>${OPTIONS}</UiSelect></dialog>`,
