@@ -262,9 +262,8 @@ const activeId = computed(() => (open.value && active.value >= 0 ? `${id}-${acti
     </svg>
   </button>
 
-  <Teleport to="body">
+  <Teleport v-if="open" :to="trigger?.closest('dialog') ?? 'body'">
     <div
-      v-if="open"
       ref="popup"
       class="fixed z-50 flex flex-col overflow-hidden rounded-control border border-line bg-surface text-sm text-ink shadow-lg"
       :style="position"
@@ -282,7 +281,7 @@ const activeId = computed(() => (open.value && active.value >= 0 ? `${id}-${acti
           @keydown="onKeydown"
         />
       </div>
-      <ul :id="`${id}-list`" ref="list" role="listbox" :aria-multiselectable="multiple || undefined" class="grid min-h-0 flex-1 content-start overflow-y-auto p-1" @mousedown.prevent>
+      <ul :id="`${id}-list`" ref="list" role="listbox" :aria-multiselectable="multiple || undefined" class="grid min-h-0 flex-1 content-start overflow-y-auto overscroll-contain p-1">
         <li
           v-for="(option, i) in visible()"
           :id="`${id}-${i}`"
@@ -296,6 +295,7 @@ const activeId = computed(() => (open.value && active.value >= 0 ? `${id}-${acti
             i === active && !option.disabled ? 'bg-brand-50' : '',
             isSelected(option) && !multiple ? 'font-medium text-brand-700' : '',
           ]"
+          @mousedown.prevent
           @mousemove="active = i"
           @click="choose(option)"
         >
