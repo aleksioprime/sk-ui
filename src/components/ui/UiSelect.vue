@@ -34,6 +34,7 @@ const query = ref('')
 const position = ref({})
 let typed = ''
 let typedAt = 0
+let menuHeight = null
 
 function collect(nodes, into = []) {
   for (const node of nodes) {
@@ -85,30 +86,43 @@ function place() {
   const rect = trigger.value.getBoundingClientRect()
   const below = window.innerHeight - rect.bottom - GAP * 2
   const above = rect.top - GAP * 2
-  const needed = Math.min(MAX_HEIGHT, popup.value?.scrollHeight ?? MAX_HEIGHT)
+  const needed = menuHeight ?? Math.min(MAX_HEIGHT, popup.value?.scrollHeight ?? MAX_HEIGHT)
   const up = below < needed && above > below
   position.value = {
     left: `${Math.max(GAP, Math.min(rect.left, window.innerWidth - rect.width - GAP))}px`,
     minWidth: `${rect.width}px`,
     maxWidth: `${window.innerWidth - GAP * 2}px`,
-    maxHeight: `${Math.min(MAX_HEIGHT, up ? above : below)}px`,
+    maxHeight: `${Math.max(0, Math.min(MAX_HEIGHT, up ? above : below))}px`,
+    ...(menuHeight === null ? {} : { height: `${menuHeight}px` }),
     ...(up ? { bottom: `${window.innerHeight - rect.top + GAP}px` } : { top: `${rect.bottom + GAP}px` }),
   }
 }
 
 async function show(seed = '') {
   if (props.disabled || open.value) return
-  query.value = seed
+  query.value = ''
   active.value = visible().findIndex(isSelected)
   open.value = true
   place()
   await nextTick()
+  if (!open.value) return
+  if (hasSearch() && popup.value?.offsetHeight && list.value) {
+    // Высота берётся по полному списку и сохраняется при фильтрации.
+    const overflow = Math.max(0, list.value.scrollHeight - list.value.clientHeight)
+    menuHeight = Math.min(MAX_HEIGHT, popup.value.offsetHeight + overflow)
+  }
+  if (seed) {
+    query.value = seed
+    await nextTick()
+    if (!open.value) return
+  }
   place()
   searchInput.value?.focus({ preventScroll: true })
   scrollToActive()
 }
 function hide(refocus = false) {
   open.value = false
+  menuHeight = null
   if (refocus) trigger.value?.focus()
 }
 function toggle() {
