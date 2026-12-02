@@ -2,7 +2,7 @@ import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { BrandMark, OverflowNav, SchoolFooter, UiButton, UiConfirm, UiDialog, UiInput, UiSelect, UiSwitch, createBrand, skUi } from '../src/index.js'
+import { BrandMark, OverflowNav, SchoolFooter, UiButton, UiConfirm, UiDialog, UiInput, UiScrollList, UiSelect, UiSwitch, createBrand, skUi } from '../src/index.js'
 
 describe('UiButton', () => {
   it('показывает индикатор загрузки', () => {
@@ -125,6 +125,37 @@ describe('UiSelect', () => {
     wrapper.unmount()
   })
 
+  it('открывает список внутри диалога и выбирает вариант', async () => {
+    const wrapper = mount({
+      components: { UiSelect }, template: `<dialog open><UiSelect>${OPTIONS}</UiSelect></dialog>`,
+    }, { attachTo: document.body })
+    const trigger = wrapper.get('[role="combobox"]')
+    await trigger.trigger('click')
+    const list = wrapper.get('dialog [role="listbox"]')
+    expect(list.findAll('[role="option"]')).toHaveLength(3)
+    await list.findAll('[role="option"]')[1].trigger('click')
+    expect(trigger.text()).toContain('Финал')
+    wrapper.unmount()
+  })
+
+  it('убирает меню при закрытии общего диалога', async () => {
+    const wrapper = mount({
+      components: { UiDialog, UiSelect },
+      data: () => ({ open: false }),
+      template: `<UiDialog v-model:open="open" title="Запись"><UiSelect>${OPTIONS}</UiSelect></UiDialog>`,
+    }, { attachTo: document.body })
+    const dialog = document.body.querySelector('dialog[data-ui-dialog]')
+    dialog.showModal = () => { dialog.open = true }
+    dialog.close = () => { dialog.open = false }
+    await wrapper.setData({ open: true })
+    dialog.querySelector('[role="combobox"]').click()
+    await nextTick()
+    expect(dialog.querySelector('[role="listbox"]')).not.toBeNull()
+    await wrapper.setData({ open: false })
+    expect(dialog.querySelector('[role="listbox"]')).toBeNull()
+    wrapper.unmount()
+  })
+
   it('короткий список без поиска, значение подсвечено как ошибка', async () => {
     const wrapper = mountSelect({ invalid: true })
     const trigger = wrapper.get('[role="combobox"]')
@@ -132,6 +163,24 @@ describe('UiSelect', () => {
     await trigger.trigger('click')
     await nextTick()
     expect(document.body.querySelector('input[type="search"]')).toBeNull()
+    wrapper.unmount()
+  })
+})
+
+describe('UiScrollList', () => {
+  it('запрашивает страницу у конца списка и возвращает прокрутку вверх', async () => {
+    const wrapper = mount(UiScrollList, { props: { label: 'Участники', hasMore: true } })
+    Object.defineProperties(wrapper.element, { clientHeight: { value: 200 }, scrollHeight: { value: 900 } })
+    await wrapper.trigger('scroll')
+    expect(wrapper.emitted('load-more')).toBeUndefined()
+    wrapper.element.scrollTop = 650
+    await wrapper.trigger('scroll')
+    expect(wrapper.emitted('load-more')).toHaveLength(1)
+    await wrapper.setProps({ loading: true })
+    await wrapper.trigger('scroll')
+    expect(wrapper.emitted('load-more')).toHaveLength(1)
+    wrapper.vm.scrollToTop()
+    expect(wrapper.element.scrollTop).toBe(0)
     wrapper.unmount()
   })
 })
