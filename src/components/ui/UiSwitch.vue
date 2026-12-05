@@ -1,8 +1,10 @@
 <script setup>
 import { useId } from 'vue'
+import UiIcon from './UiIcon.vue'
 
 const props = defineProps({
   label: { type: String, required: true },
+  activeIcon: { type: String, default: '' },
   hint: { type: String, default: '' },
   disabled: { type: Boolean, default: false },
   loading: { type: Boolean, default: false },
@@ -38,6 +40,7 @@ function toggle() {
         :class="model ? 'ltr:translate-x-5 rtl:-translate-x-5' : ''"
       >
         <span v-if="loading" class="size-3 animate-spin rounded-full border-2 border-brand-600 border-r-transparent motion-reduce:animate-none" />
+        <UiIcon v-else-if="model && activeIcon" :name="activeIcon" class="size-3 text-brand-700" />
       </span>
     </span>
     <span class="grid min-w-0 gap-0.5">

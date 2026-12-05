@@ -4,6 +4,7 @@ import UiButton from './UiButton.vue'
 import UiDisclosure from './UiDisclosure.vue'
 import UiDisclosureButton from './UiDisclosureButton.vue'
 import UiDisclosurePanel from './UiDisclosurePanel.vue'
+import UiIcon from './UiIcon.vue'
 
 const props = defineProps({
   label: { type: String, required: true },
@@ -13,6 +14,11 @@ const props = defineProps({
 })
 const sort = defineModel('sort', { type: Object, default: () => ({ key: '', direction: 'ascending' }) })
 const sortColumns = computed(() => props.columns.filter(column => column.sortable))
+
+function sortIcon(key) {
+  if (sort.value.key !== key) return 'sort'
+  return sort.value.direction === 'ascending' ? 'arrow-up' : 'arrow-down'
+}
 
 function changeSort(key) {
   sort.value = { key, direction: sort.value.key === key && sort.value.direction === 'ascending' ? 'descending' : 'ascending' }
@@ -30,7 +36,9 @@ function changeSort(key) {
         :aria-pressed="sort.key === column.key"
         @click="changeSort(column.key)"
       >
-        {{ column.label }}<span v-if="sort.key === column.key" :aria-label="sort.direction === 'ascending' ? 'по возрастанию' : 'по убыванию'">{{ sort.direction === 'ascending' ? '↑' : '↓' }}</span>
+        {{ column.label }}
+        <UiIcon :name="sortIcon(column.key)" />
+        <span v-if="sort.key === column.key" class="sr-only">{{ sort.direction === 'ascending' ? 'по возрастанию' : 'по убыванию' }}</span>
       </UiButton>
     </div>
     <table role="table" :aria-label="label" class="block w-full text-left text-sm md:table">
@@ -43,8 +51,9 @@ function changeSort(key) {
             class="px-4 py-3 font-medium text-ink-muted"
             :aria-sort="sort.key === column.key ? sort.direction : undefined"
           >
-            <button v-if="column.sortable" type="button" class="hidden rounded-control text-start hover:text-ink md:inline-block" @click="changeSort(column.key)">
-              {{ column.label }}<span v-if="sort.key === column.key" aria-hidden="true" class="ms-1">{{ sort.direction === 'ascending' ? '↑' : '↓' }}</span>
+            <button v-if="column.sortable" type="button" class="hidden rounded-control text-start hover:text-ink md:inline-flex md:items-center md:gap-1" @click="changeSort(column.key)">
+              {{ column.label }}
+              <UiIcon :name="sortIcon(column.key)" />
             </button>
             <span :class="{ 'md:hidden': column.sortable }">{{ column.label }}</span>
           </th>

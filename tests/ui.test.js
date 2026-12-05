@@ -2,7 +2,36 @@ import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { BrandMark, OverflowNav, SchoolFooter, UiButton, UiConfirm, UiDialog, UiInput, UiScrollList, UiSelect, UiSwitch, createBrand, skUi } from '../src/index.js'
+import { BrandMark, OverflowNav, SchoolFooter, SyncStatusBadge, UiButton, UiConfirm, UiDialog, UiIcon, UiInput, UiScrollList, UiSelect, UiSwitch, createBrand, skUi } from '../src/index.js'
+
+describe('UiIcon', () => {
+  it('обновляет контур при смене имени и наследует цвет', async () => {
+    const wrapper = mount(UiIcon, { props: { name: 'copy' } })
+    const path = wrapper.get('path').attributes('d')
+    expect(wrapper.attributes('aria-hidden')).toBe('true')
+    expect(wrapper.attributes('stroke')).toBe('currentColor')
+    await wrapper.setProps({ name: 'check' })
+    expect(wrapper.get('path').attributes('d')).not.toBe(path)
+  })
+})
+
+describe('SyncStatusBadge', () => {
+  it.each([
+    ['running', 'идёт', 'refresh'],
+    ['success', 'завершена', 'circle-check'],
+    ['failed', 'ошибка', 'circle-alert'],
+  ])('сопоставляет состояние sk-common %s со значком и подписью', (status, label, icon) => {
+    const badge = mount(SyncStatusBadge, { props: { status } })
+    expect(badge.text()).toBe(label)
+    expect(badge.getComponent(UiIcon).props('name')).toBe(icon)
+  })
+
+  it('сохраняет подпись неизвестного состояния', () => {
+    const badge = mount(SyncStatusBadge, { props: { status: 'pending' } })
+    expect(badge.text()).toBe('pending')
+    expect(badge.find('svg').exists()).toBe(false)
+  })
+})
 
 describe('UiButton', () => {
   it('показывает индикатор загрузки', () => {
@@ -10,6 +39,14 @@ describe('UiButton', () => {
     expect(wrapper.attributes('aria-busy')).toBe('true')
     expect(wrapper.attributes('disabled')).toBeDefined()
     expect(wrapper.text()).toBe('Сохранить')
+  })
+
+  it('заменяет значок кнопки индикатором при загрузке', async () => {
+    const wrapper = mount(UiButton, { props: { icon: 'download' }, slots: { default: 'Скачать' } })
+    expect(wrapper.getComponent(UiIcon).props('name')).toBe('download')
+    await wrapper.setProps({ loading: true })
+    expect(wrapper.find('svg').exists()).toBe(false)
+    expect(wrapper.text()).toBe('Скачать')
   })
 
   it('отправляет форму по type="submit"', () => {
@@ -30,6 +67,13 @@ describe('UiSwitch', () => {
     expect(wrapper.emitted('update:modelValue')).toEqual([[false]])
     await wrapper.setProps({ modelValue: false })
     expect(wrapper.attributes('aria-checked')).toBe('false')
+  })
+
+  it('показывает значок только во включённом состоянии', async () => {
+    const wrapper = mount(UiSwitch, { props: { label: 'Администратор', activeIcon: 'shield', modelValue: true } })
+    expect(wrapper.getComponent(UiIcon).props('name')).toBe('shield')
+    await wrapper.setProps({ modelValue: false })
+    expect(wrapper.find('svg').exists()).toBe(false)
   })
 
   it('игнорирует повторное действие во время запроса', async () => {

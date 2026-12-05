@@ -1,5 +1,6 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, ref, useId, useSlots, watch } from 'vue'
+import UiIcon from './UiIcon.vue'
 
 // Выпадающий список. Варианты задаются обычными <option> в слоте, значения сохраняют свой тип:
 //   <UiSelect v-model="stageId"><option :value="null">Без этапа</option>…</UiSelect>
@@ -217,6 +218,11 @@ function onKeydown(event) {
   }
 }
 
+function clearSearch() {
+  query.value = ''
+  searchInput.value?.focus()
+}
+
 function onPointerDown(event) {
   if (!trigger.value?.contains(event.target) && !popup.value?.contains(event.target)) hide()
 }
@@ -261,19 +267,7 @@ const activeId = computed(() => (open.value && active.value >= 0 ? `${id}-${acti
       <span v-for="(option, i) in readOptions()" :key="i" class="invisible col-start-1 row-start-1 truncate" aria-hidden="true">{{ option.label }}</span>
       <span class="col-start-1 row-start-1 truncate" :class="{ 'text-ink-muted': isPlaceholder() }">{{ triggerLabel() || (multiple ? placeholder : '') }}&#8203;</span>
     </span>
-    <svg
-      class="size-4 shrink-0 text-ink-muted transition-transform"
-      :class="{ 'rotate-180': open }"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.75"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      aria-hidden="true"
-    >
-      <path d="m4 6 4 4 4-4" />
-    </svg>
+    <UiIcon name="chevron-down" class="text-ink-muted transition-transform" :class="{ 'rotate-180': open }" />
   </button>
 
   <Teleport v-if="open" :to="trigger?.closest('dialog') ?? 'body'">
@@ -282,7 +276,8 @@ const activeId = computed(() => (open.value && active.value >= 0 ? `${id}-${acti
       class="fixed z-50 flex flex-col overflow-hidden rounded-control border border-line bg-surface text-sm text-ink shadow-lg"
       :style="position"
     >
-      <div v-if="hasSearch()" class="border-b border-line p-1.5">
+      <div v-if="hasSearch()" class="relative border-b border-line p-1.5">
+        <UiIcon name="search" class="pointer-events-none absolute start-4 top-3.5 text-ink-muted" />
         <input
           ref="searchInput"
           v-model="query"
@@ -291,9 +286,20 @@ const activeId = computed(() => (open.value && active.value >= 0 ? `${id}-${acti
           aria-label="Найти в списке"
           :aria-controls="`${id}-list`"
           :aria-activedescendant="activeId"
-          class="h-8 w-full rounded-[7px] border border-line bg-surface px-2 text-sm"
+          class="h-8 w-full rounded-[7px] border border-line bg-surface ps-8 pe-9 text-sm [&::-webkit-search-cancel-button]:hidden"
           @keydown="onKeydown"
         />
+        <button
+          v-if="query"
+          type="button"
+          tabindex="-1"
+          aria-label="Очистить поиск"
+          class="absolute end-2 top-1.5 grid size-8 place-items-center rounded-control text-ink-muted hover:bg-brand-50 hover:text-ink"
+          @mousedown.prevent
+          @click="clearSearch"
+        >
+          <UiIcon name="x" />
+        </button>
       </div>
       <ul :id="`${id}-list`" ref="list" role="listbox" :aria-multiselectable="multiple || undefined" class="grid min-h-0 flex-1 content-start overflow-y-auto overscroll-contain p-1">
         <li
@@ -319,12 +325,10 @@ const activeId = computed(() => (open.value && active.value >= 0 ? `${id}-${acti
             :class="isSelected(option) ? 'border-brand-600 bg-brand-600 text-white' : 'border-ink-muted/50 bg-surface text-transparent'"
             aria-hidden="true"
           >
-            <svg class="size-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7" /></svg>
+            <UiIcon name="check" class="size-3" />
           </span>
           <span class="min-w-0 flex-1 break-words">{{ option.label }}</span>
-          <svg v-if="isSelected(option) && !multiple" class="size-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="m3.5 8.5 3 3 6-7" />
-          </svg>
+          <UiIcon v-if="isSelected(option) && !multiple" name="check" />
         </li>
         <li v-if="!visible().length" class="px-2.5 py-1.5 text-ink-muted">{{ query ? 'Ничего не найдено' : 'Нет вариантов' }}</li>
       </ul>
