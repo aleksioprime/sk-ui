@@ -1,5 +1,6 @@
 <script setup>
 import { onBeforeUnmount, ref, useId, watchPostEffect } from 'vue'
+import UiIcon from './UiIcon.vue'
 
 const props = defineProps({
   title: { type: String, required: true },
@@ -35,9 +36,18 @@ onBeforeUnmount(close)
       @cancel.prevent="cancel"
       @close="!dialog?.open && (open = false)"
     >
-      <div v-if="open" class="grid gap-4 p-4 sm:p-6">
-        <h2 :id="titleId" class="text-lg font-semibold">{{ title }}</h2>
+      <div v-if="open" class="relative grid gap-4 p-4 sm:p-6">
+        <h2 :id="titleId" class="pe-9 text-lg font-semibold">{{ title }}</h2>
         <slot />
+        <button
+          type="button"
+          class="absolute end-3 top-3 grid size-9 place-items-center rounded-control text-ink-muted enabled:hover:bg-brand-50 enabled:hover:text-ink disabled:opacity-60 sm:end-5 sm:top-5"
+          aria-label="Закрыть"
+          :disabled="busy"
+          @click="cancel"
+        >
+          <UiIcon name="x" class="size-5" />
+        </button>
       </div>
     </dialog>
   </Teleport>

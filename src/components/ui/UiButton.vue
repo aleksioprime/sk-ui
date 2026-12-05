@@ -1,4 +1,6 @@
 <script setup>
+import UiIcon from './UiIcon.vue'
+
 const variants = {
   primary: 'bg-brand-600 text-white hover:bg-brand-700',
   secondary: 'bg-surface text-ink border border-line hover:bg-brand-50',
@@ -9,6 +11,7 @@ const variants = {
 const sizes = { sm: 'h-8 px-3 text-sm', md: 'h-10 px-4' }
 
 const props = defineProps({
+  icon: { type: String, default: '' },
   variant: { type: String, default: 'secondary', validator: (value) => ['primary', 'secondary', 'ghost', 'danger', 'danger-outline'].includes(value) },
   size: { type: String, default: 'md', validator: (value) => ['sm', 'md'].includes(value) },
   type: { type: String, default: 'button' },
@@ -27,6 +30,7 @@ const props = defineProps({
     :class="[variants[props.variant], sizes[props.size]]"
   >
     <span v-if="loading" class="size-4 animate-spin rounded-full border-2 border-current border-r-transparent" aria-hidden="true" />
+    <UiIcon v-else-if="icon" :name="icon" />
     <slot />
   </button>
 </template>

@@ -8,6 +8,7 @@
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
+import UiIcon from '../ui/UiIcon.vue'
 
 const props = defineProps({ links: { type: Array, required: true } })
 const route = useRoute()
@@ -126,10 +127,7 @@ const linkClass = 'whitespace-nowrap rounded-control px-3 py-1.5 text-ink-muted 
         :aria-expanded="burgerOpen"
         @click="toggleBurger"
       >
-        <svg class="size-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
-          <path v-if="burgerOpen" d="M5 5l10 10M15 5L5 15" />
-          <path v-else d="M3 5.5h14M3 10h14M3 14.5h14" />
-        </svg>
+        <UiIcon :name="burgerOpen ? 'x' : 'menu'" class="size-5" />
       </button>
       <div
         v-if="burgerOpen"
@@ -161,11 +159,13 @@ const linkClass = 'whitespace-nowrap rounded-control px-3 py-1.5 text-ink-muted 
         ref="moreButton"
         type="button"
         :class="[linkClass, { 'bg-brand-100! text-brand-700!': hiddenActive }]"
+        class="inline-flex items-center gap-1"
         aria-haspopup="menu"
         :aria-expanded="open"
         @click="toggleMore"
       >
-        Ещё ▾
+        Ещё
+        <UiIcon name="more" />
       </button>
       <div v-if="open" role="menu" :class="moreAlignRight ? 'right-0' : 'left-0'" class="absolute top-full z-20 mt-1 grid min-w-48 gap-0.5 rounded-card border border-line bg-surface p-1 shadow-lg">
         <RouterLink

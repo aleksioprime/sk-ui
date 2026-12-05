@@ -20,7 +20,7 @@
 `package.json` сервиса - архив тега с GitHub (git в образе не нужен):
 
 ```json
-"sk-ui": "https://github.com/aleksioprime/sk-ui/archive/refs/tags/v0.1.9.tar.gz"
+"sk-ui": "https://github.com/aleksioprime/sk-ui/archive/refs/tags/v0.1.12.tar.gz"
 ```
 
 Пакет отдаёт исходники `.vue`, поэтому Vite не должен их предсобирать, а vitest должен
@@ -85,6 +85,21 @@ createApp(App).use(skUi, { serviceName: SERVICE_NAME }).mount('#app')
 import { SkeletonTable, UiBadge, UiButton, UiCard, UiInput } from 'sk-ui'
 </script>
 ```
+
+### Значки
+
+`UiIcon` наследует цвет текста. Размер по умолчанию - 16 × 16, размер можно переопределить классом.
+У значка `aria-hidden`, поэтому у кнопок без текста задавайте `aria-label` на кнопке.
+
+```vue
+<UiButton icon="download">Скачать Excel</UiButton>
+<UiButton icon="x" aria-label="Закрыть" />
+<UiInput icon="search" type="search" aria-label="Поиск" />
+<SyncStatusBadge :status="run.status" />
+```
+
+`SyncStatusBadge` принимает `running`, `success` и `failed` из `sk-common`.
+Для неизвестного статуса показывает значение API обычным текстом.
 
 ### Переключатели
 
